@@ -52,3 +52,61 @@ Route::get('/nivel1/platos/{id}', function ($id) {
     $plato = DB::select('SELECT * FROM platos WHERE id = ?', [$id]);
     return response()->json($plato[0] ?? ['error' => 'Plato no encontrado']);
 });
+
+
+// ===== NIVEL 2: Query Builder =====
+
+Route::get('/nivel2/platos', function () {
+    $platos = DB::table('platos')->get();
+    return response()->json($platos);
+});
+
+// Rutas fijas ANTES que /{id}
+Route::get('/nivel2/platos/stats', function () {
+    return response()->json([
+        'count' => DB::table('platos')->count(),
+        'avg'   => DB::table('platos')->avg('precio'),
+        'max'   => DB::table('platos')->max('precio'),
+        'min'   => DB::table('platos')->min('precio'),
+    ]);
+});
+
+Route::get('/nivel2/platos/insertar', function () {
+    DB::table('platos')->insert([
+        'nombre' => 'Flan casero',
+        'categoria' => 'Postres',
+        'precio' => 4.80,
+        'disponible' => true,
+        'calorias' => 320,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    return response()->json(['mensaje' => 'Plato insertado']);
+});
+
+Route::get('/nivel2/platos/filtro/{valor}', function ($valor) {
+    $platos = DB::table('platos')->where('categoria', $valor)->get();
+    return response()->json($platos);
+});
+
+Route::get('/nivel2/platos/buscar/{texto}', function ($texto) {
+    $platos = DB::table('platos')->where('nombre', 'LIKE', "%{$texto}%")->get();
+    return response()->json($platos);
+});
+
+Route::get('/nivel2/platos/actualizar/{id}/{valor}', function ($id, $valor) {
+    $filas = DB::table('platos')
+        ->where('id', $id)
+        ->update(['precio' => $valor, 'updated_at' => now()]);
+    return response()->json(['filas_afectadas' => $filas]);
+});
+
+Route::get('/nivel2/platos/eliminar/{id}', function ($id) {
+    $filas = DB::table('platos')->where('id', $id)->delete();
+    return response()->json(['filas_afectadas' => $filas]);
+});
+
+Route::get('/nivel2/platos/{id}', function ($id) {
+    $plato = DB::table('platos')->where('id', $id)->first();
+    return response()->json($plato ?? ['error' => 'Plato no encontrado']);
+});
