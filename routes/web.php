@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
+use App\Models\Plato;
 
 Route::get('/', function () {
     return view('welcome');
@@ -109,4 +110,55 @@ Route::get('/nivel2/platos/eliminar/{id}', function ($id) {
 Route::get('/nivel2/platos/{id}', function ($id) {
     $plato = DB::table('platos')->where('id', $id)->first();
     return response()->json($plato ?? ['error' => 'Plato no encontrado']);
+});
+
+// ===== NIVEL 3: Eloquent ORM =====
+
+Route::get('/nivel3/platos', function () {
+    return response()->json(Plato::all());
+});
+
+Route::get('/nivel3/platos/insertar', function () {
+    $plato = Plato::create([
+        'nombre' => 'Natillas caseras',
+        'categoria' => 'Postres',
+        'precio' => 4.20,
+        'disponible' => true,
+        'calorias' => 280,
+    ]);
+    return response()->json($plato);
+});
+
+Route::get('/nivel3/platos/filtro/{valor}', function ($valor) {
+    return response()->json(Plato::where('categoria', $valor)->get());
+});
+
+Route::get('/nivel3/platos/actualizar/{id}', function ($id) {
+    $plato = Plato::find($id);
+    if (!$plato) {
+        return response()->json(['error' => 'Plato no encontrado'], 404);
+    }
+    $plato->precio = 19.90;
+    $plato->save();
+    return response()->json($plato);
+});
+
+Route::get('/nivel3/platos/eliminar/{id}', function ($id) {
+    $plato = Plato::find($id);
+    if (!$plato) {
+        return response()->json(['error' => 'Plato no encontrado'], 404);
+    }
+    $plato->delete();
+    return response()->json(['mensaje' => 'Plato eliminado']);
+});
+
+Route::get('/nivel3/platos/{id}', function ($id) {
+    // find(): devuelve null si no existe
+    $plato = Plato::find($id);
+    // findOrFail(): lanza 404 si no existe
+    $platoOrFail = Plato::findOrFail($id);
+    return response()->json([
+        'con_find' => $plato,
+        'con_findOrFail' => $platoOrFail,
+    ]);
 });
